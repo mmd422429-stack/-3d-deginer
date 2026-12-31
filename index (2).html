@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b4f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>body{margin:0}</style></head><body>
+<title>কাঠের আসবাব ডিজাইনার</title>
+<meta name="claude:search" content="মোবাইলে কাঠের আসবাবের 3D ডিজাইন করার অ্যাপ। টেবিল, চেয়ার, খাট, তাক ও আলমারির টুকরোর মাপ বদলানো যায়, ডিজাইন সেভ হয়, কাটিং লিস্ট ও সেফটি (cft) হিসাব পাওয়া যায়। 3D furniture designer, cut list, woodworking.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap">
+<style>
+/* Layout: header, 3D stage, tabbed bottom sheet */
+:root{--bg:#f3f5f2;--panel:#fff;--fg:#18221d;--mute:#5d6b63;--line:#d5ddd7;--accent:#1f6b4f;--on:#fff;--sel:#e8590c;--grid:#b7c2ba;--font:'Hind Siliguri',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111815;--panel:#1a231f;--fg:#e8efea;--mute:#98a89e;--line:#2e3b34;--accent:#5cc29a;--on:#08130e;--sel:#ff8a3d;--grid:#3a4a41;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111815;--panel:#1a231f;--fg:#e8efea;--mute:#98a89e;--line:#2e3b34;--accent:#5cc29a;--on:#08130e;--sel:#ff8a3d;--grid:#3a4a41;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);display:flex;flex-direction:column;overflow:hidden}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+claude-header,.bar{display:flex;align-items:center;gap:8px;padding-block:6px;flex:none}
+h1{white-space:nowrap;overflow:hidden;font-size:16px;margin:0;flex:1;min-width:0}
+button,select,input{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:4px 10px}
+button{cursor:pointer}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+#stage{flex:1 1 44%;min-height:180px;position:relative;touch-action:none}
+canvas{display:block}
+#size{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:6px;font-size:13px;color:var(--mute);pointer-events:none}
+#views{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:6px;display:flex;gap:4px}
+#views button{min-height:32px;font-size:13px;padding:2px 8px}
+#sheet{flex:1 1 56%;min-height:0;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line)}
+nav{display:flex;flex:none;border-bottom:1px solid var(--line)}
+nav button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;background:none}
+nav button[aria-selected="true"]{border-bottom-color:var(--accent);font-weight:700}
+#body{overflow:auto;padding-block:12px 24px;flex:1}
+.row{display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
+.row>.grow{flex:1;min-width:0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.chips button{flex:none}
+.chips button[aria-pressed="true"]{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel)}
+.step{display:grid;grid-template-columns:7.5em 44px minmax(0,1fr) 44px;gap:6px;align-items:center;margin-bottom:6px}
+.step input{width:100%;text-align:center;font-variant-numeric:tabular-nums}
+h2{font-size:14px;color:var(--mute);margin:14px 0 6px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child,th:last-child{text-align:right}
+.note{color:var(--mute);font-size:13px}
+.lib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.lib button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.3}
+.lib small{color:var(--mute);font-size:12px}
+.danger{color:var(--sel);border-color:var(--sel)}
+.tag{position:absolute;transform:translate(-50%,-50%);background:var(--sel);color:#111;font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+#faces{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:44px;white-space:pre-line;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 8px;pointer-events:none;opacity:.92;max-width:62%}
+#tools{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:44px;display:flex;flex-direction:column;gap:4px}
+#tools button{min-height:34px;font-size:13px;padding:2px 8px}
+#tools button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+.dot{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#2f80ed;color:#fff;border:2px solid #fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#msg{font-size:13px;color:var(--mute)}
+</style>
+
+<claude-header class="pad"><h1>কাঠ ডিজাইনার</h1><button id="undo" disabled>↶ ফেরত</button><button id="clear" class="danger">সব মুছুন</button><button id="save" class="main">সেভ</button></claude-header>
+<div id="stage"><div id="views"><button data-v="3d">3D</button><button data-v="front">সামনে</button><button data-v="side">পাশ</button><button data-v="top">উপর</button></div><div id="tools"><button id="ruler" aria-pressed="false">📏 দূরত্ব</button><button id="pin" aria-pressed="false">📍 পিন</button></div><div id="size"></div></div>
+<div id="sheet">
+<nav role="tablist"><button role="tab" data-t="edit">টুকরো</button><button role="tab" data-t="cut">কাঠের হিসাব</button><button role="tab" data-t="files">ডিজাইন</button></nav>
+<div id="body" class="pad"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const P=(n,w,h,d,x,y,z)=>({n,w,h,d,x,y,z});
+const four=(n,w,h,d,x,y,z)=>[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b],i)=>P(n+' '+(i+1),w,h,d,a*x,y,b*z));
+const T={
+ 'টেবিল':()=>[P('টপ',48,1,30,0,29,0),...four('পায়া',2.5,29,2.5,21.5,0,12.5),P('সামনের পাটি',40.5,3,1,0,26,12.5),P('পিছনের পাটি',40.5,3,1,0,26,-12.5),P('বাম পাটি',1,3,22.5,-21.5,26,0),P('ডান পাটি',1,3,22.5,21.5,26,0)],
+ 'চেয়ার':()=>[P('সিট',18,1,18,0,17,0),P('সামনের পায়া ১',2,17,2,-8,0,8),P('সামনের পায়া ২',2,17,2,8,0,8),P('পিছনের পায়া ১',2,36,2,-8,0,-10),P('পিছনের পায়া ২',2,36,2,8,0,-10),P('হেলান পাটি ১',14,4,1,0,31,-10),P('হেলান পাটি ২',14,3,1,0,24,-10)],
+ 'খাট':()=>[P('মাথার পায়া ১',3,42,3,-31.5,0,-40.5),P('মাথার পায়া ২',3,42,3,31.5,0,-40.5),P('পায়ের পায়া ১',3,24,3,-31.5,0,40.5),P('পায়ের পায়া ২',3,24,3,31.5,0,40.5),P('মাথার তক্তা',60,18,1,0,22,-40.5),P('পায়ের তক্তা',60,8,1,0,14,40.5),P('বাম বাজু',1.5,6,78,-31.5,12,0),P('ডান বাজু',1.5,6,78,31.5,12,0),...[-30,-18,-6,6,18,30].map((z,i)=>P('পাটাতন '+(i+1),61.5,1,8,0,15,z))],
+ 'বুকশেলফ':()=>[P('বাম পাশ',1,60,12,-15.5,0,0),P('ডান পাশ',1,60,12,15.5,0,0),...[2,16,30,44,59].map((y,i)=>P('তাক '+(i+1),30,1,12,0,y,0)),P('পিছন',32,60,.25,0,0,-6.125)],
+ 'আলমারি':()=>[P('বাম পাশ',1,72,20,-17.5,0,0),P('ডান পাশ',1,72,20,17.5,0,0),P('তলা',34,1,20,0,3,0),P('ছাদ',34,1,20,0,71,0),P('তাক ১',34,1,19,0,26,-.5),P('তাক ২',34,1,19,0,49,-.5),P('পিছন',36,72,.25,0,0,-10.125),P('বাম পাল্লা',17.9,69,.75,-9,3,10.4),P('ডান পাল্লা',17.9,69,.75,9,3,10.4)],
+ 'খালি':()=>[P('টুকরো ১',24,1,12,0,0,0)]
+};
+// [নাম, চওড়া, উঁচু, গভীর, গোল?]
+const LIB={
+ 'পায়া ও খুঁটি':[['টেবিলের পায়া',2.5,29,2.5],['চেয়ারের পায়া',2,17,2],['খাটের পায়া',3,24,3],['খাটের মাথার পায়া',3,42,3],['গোল পায়া',2.5,29,2.5,1],['বেঁটে পায়া',3,5,3],['খুঁটি',3,72,3]],
+ 'তক্তা ও টপ':[['টেবিল টপ',48,1,30],['গোল টপ',30,1,30,1],['চেয়ারের সিট',18,1,18],['গোল সিট',14,1.5,14,1],['তাক',30,1,12],['তলা / ছাদ',34,1,20],['পাটাতন',60,1,8],['সরু তক্তা',36,1,4]],
+ 'পাটি ও ফ্রেম':[['লম্বা পাটি',40,3,1],['ছোট পাটি',14,3,1],['হেলান পাটি',14,4,1],['খাড়া শিক',1.5,14,.75],['গোল রড',24,1.25,1.25,1],['হাতল',2.5,1.25,18],['খাটের বাজু',1.5,6,78],['বাতা',24,1,1]],
+ 'আলমারি ও ড্রয়ার':[['পাশের তক্তা',1,60,16],['খাড়া পার্টিশন',.75,48,16],['পাল্লা',18,60,.75],['পিছনের পাত',36,60,.25],['ড্রয়ারের সামনে',18,6,.75],['ড্রয়ারের পাশ',.5,5,16],['ড্রয়ারের পিছন',16,5,.5],['ড্রয়ারের তলা',16,.25,16]],
+ 'সাজ ও ছোট অংশ':[['মাথার তক্তা (খাট)',60,18,1],['কার্নিশ',38,2,2],['নব / হাতল গুটি',1.25,1.25,1.25,1],['চৌকো ব্লক',4,4,4]]
+};
+let adding=false;
+function addPart([n,w,h,d,round]){
+ change(()=>{const {a,b}=bounds(),same=D.parts.filter(p=>p.n.startsWith(n)).length;
+  const q=P(same?n+' '+(same+1):n,w,h,d,(a[0]+b[0])/2,0,b[2]+d/2+4);if(round)q.round=1;
+  D.parts.push(q);sel=D.parts.length-1;hideSel=false;adding=false});
+ $('#body').scrollTop=0;fit();
+}
+const DRAFT='kath-draft',LOCAL='kath-saved';
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const newId=()=>'d'+Date.now().toString(36);
+let D=ls.get(DRAFT)||{id:newId(),name:'আমার টেবিল',parts:T['টেবিল'](),rate:0,waste:10};
+let sel=0,tab='edit',step=1,hist=[],armed='',msg='',col=null,saved=ls.get(LOCAL)||[],hideSel=false;
+
+/* 3D */
+const stage=$('#stage');
+let renderer,scene,cam,group,grid;
+const view={th:.7,ph:1.15,r:110,t:null};
+try{
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ stage.prepend(renderer.domElement);
+ scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(35,1,1,5000);view.t=new THREE.Vector3();
+ scene.add(new THREE.HemisphereLight(0xffffff,0x6b5a4a,.9));
+ const sun=new THREE.DirectionalLight(0xffffff,.45);sun.position.set(60,100,80);scene.add(sun);
+ group=new THREE.Group();scene.add(group);
+}catch(e){renderer=null;stage.prepend(el('p',{className:'pad note',textContent:'এই ফোনে 3D দেখানো যাচ্ছে না। মাপ ও হিসাব তবু কাজ করবে।'}))}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function draw(){
+ if(!renderer)return;
+ const s=Math.sin(view.ph);
+ cam.position.set(view.t.x+view.r*s*Math.sin(view.th),view.t.y+view.r*Math.cos(view.ph),view.t.z+view.r*s*Math.cos(view.th));
+ cam.lookAt(view.t);renderer.render(scene,cam);dims();
+}
+// বাছাই করা টুকরোর মাপ 3D ছবির উপরে দেখায়
+const tags=['চওড়া','উঁচু','গভীর'].map(()=>stage.appendChild(el('div',{className:'tag',hidden:true})));
+const faces=stage.appendChild(el('div',{id:'faces',hidden:true}));
+let measuring=false,ma=null,mb=null,line=null;
+const inParts=p=>D.parts.includes(p);
+function pick(i){
+ const p=D.parts[i];
+ if(!measuring){sel=i;return}
+ if(!ma)ma=p;else if(p!==ma)mb=p;
+}
+// দুই টুকরোর মাঝের ফাঁকা জায়গা আর সবচেয়ে কাছের দুই বিন্দু
+function gap(p,q){
+ const box=o=>[[o.x-o.w/2,o.x+o.w/2],[o.y,o.y+o.h],[o.z-o.d/2,o.z+o.d/2]],A=box(p),B=box(q),g=[],a=[],b=[];
+ A.forEach(([l,h],k)=>{const[m,n]=B[k];
+  if(h<m){g[k]=m-h;a[k]=h;b[k]=m}else if(n<l){g[k]=l-n;a[k]=l;b[k]=n}else{g[k]=0;a[k]=b[k]=(Math.max(l,m)+Math.min(h,n))/2}});
+ const center=Math.hypot(p.x-q.x,p.y+p.h/2-q.y-q.h/2,p.z-q.z);
+ return{g,a,b,short:Math.hypot(...g),center};
+}
+function measure(){
+ if(ma&&!inParts(ma))ma=mb=null;
+ if(mb&&!inParts(mb))mb=null;
+ tags.forEach(t=>t.hidden=true);faces.hidden=false;
+ if(!ma){faces.textContent='প্রথম টুকরোয় স্পর্শ করুন';return}
+ if(!mb){faces.textContent=`১ম: ${ma.n}\nএবার দ্বিতীয় টুকরোয় স্পর্শ করুন`;return}
+ const r=gap(ma,mb),n=v=>fmt(v)+'″';
+ faces.textContent=`${ma.n} → ${mb.n}\n${r.short?'সবচেয়ে কম দূরত্ব: '+n(r.short):'টুকরো দুটি লেগে আছে বা একটির ভেতরে আরেকটি'}\nডানে-বামে ফাঁক: ${n(r.g[0])}\nউপরে-নিচে ফাঁক: ${n(r.g[1])}\nসামনে-পিছনে ফাঁক: ${n(r.g[2])}\nমাঝখান থেকে মাঝখান: ${n(r.center)}`;
+ if(!r.short)return;
+ cam.updateMatrixWorld();
+ const v=new THREE.Vector3(...r.a.map((x,k)=>(x+r.b[k])/2)).project(cam),t=tags[0];
+ t.hidden=v.z>1;t.textContent=n(r.short);
+ t.style.left=(v.x+1)/2*stage.clientWidth+'px';t.style.top=(1-v.y)/2*stage.clientHeight+'px';
+}
+// যেকোনো দুই বিন্দুতে পিন বসিয়ে মাপা
+let pinning=false,pins=[],pinD=null;
+const dots=['১','২'].map(t=>stage.appendChild(el('div',{className:'dot',textContent:t,hidden:true})));
+function screen(a){
+ const v=new THREE.Vector3(...a).project(cam);
+ return[(v.x+1)/2*stage.clientWidth,(1-v.y)/2*stage.clientHeight,v.z];
+}
+// স্পর্শের কাছে কোণা থাকলে কোণায়, নইলে ধারে, নইলে গায়ে পিন বসে
+function addPin(x,y,hit,floor){
+ const list=(hit?[D.parts[hit.object.userData.i]]:D.parts).filter(p=>!p.round);
+ const corners=[],edges=[];
+ list.forEach(p=>{
+  const c=[];for(let i=0;i<8;i++)c.push([p.x+(i&1?.5:-.5)*p.w,p.y+(i&2?p.h:0),p.z+(i&4?.5:-.5)*p.d]);
+  corners.push(...c);
+  c.forEach((a,i)=>[1,2,4].forEach(bit=>{if(!(i&bit))edges.push([a,c[i|bit]])}));
+ });
+ const near=(pts,max)=>{let best=null,d=max;pts.forEach(a=>{const s=screen(a),k=Math.hypot(s[0]-x,s[1]-y);if(k<d){d=k;best=a}});return best};
+ let pt=near(corners,22);
+ if(!pt){
+  const on=edges.map(([a,b])=>{
+   const A=screen(a),B=screen(b),dx=B[0]-A[0],dy=B[1]-A[1],t=Math.max(0,Math.min(1,((x-A[0])*dx+(y-A[1])*dy)/(dx*dx+dy*dy||1)));
+   return a.map((n,k)=>n+(b[k]-n)*t);
+  });
+  pt=near(on,14);
+ }
+ if(!pt&&hit)pt=[hit.point.x,hit.point.y,hit.point.z];
+ if(!pt&&floor)pt=[Math.round(floor.x*4)/4,0,Math.round(floor.z*4)/4];
+ if(!pt)return;
+ if(pins.length===2)pins=[];
+ pins.push(pt);
+}
+const feet=v=>{const q=Math.round(v*4)/4;return q<12?'':` (${Math.floor(q/12)} ফুট ${fmt(q%12)}″)`};
+function pinInfo(){
+ tags.forEach(t=>t.hidden=true);faces.hidden=false;
+ dots.forEach((d,i)=>{
+  if(!pins[i]){d.hidden=true;return}
+  const s=screen(pins[i]);d.hidden=s[2]>1;d.style.left=s[0]+'px';d.style.top=s[1]+'px';
+ });
+ if(pins.length<2){faces.textContent=pins.length?'এবার দ্বিতীয় বিন্দুতে স্পর্শ করুন':'ভূমি বা কাঠের প্রথম বিন্দুতে স্পর্শ করুন';return}
+ const [a,b]=pins,g=a.map((n,k)=>Math.abs(n-b[k])),len=fmt(Math.hypot(...g))+'″';
+ faces.textContent=`পিন ১ → ২: ${len}${feet(Math.hypot(...g))}\nভূমি বরাবর: ${fmt(Math.hypot(g[0],g[2]))}″${feet(Math.hypot(g[0],g[2]))}\nডানে-বামে: ${fmt(g[0])}″\nউপরে-নিচে: ${fmt(g[1])}″\nসামনে-পিছনে: ${fmt(g[2])}″\nআবার স্পর্শ করলে নতুন মাপ`;
+ const m=screen(a.map((n,k)=>(n+b[k])/2)),t=tags[0];
+ t.hidden=m[2]>1;t.textContent=len;t.style.left=m[0]+'px';t.style.top=m[1]-16+'px';
+}
+function dims(){
+ if(pinD!==D){pinD=D;pins=[]}
+ if(!pinning)dots.forEach(d=>d.hidden=true);
+ if(pinning)return pinInfo();
+ if(measuring)return measure();
+ const p=D.parts[sel];
+ if(!p||hideSel){tags.forEach(t=>t.hidden=true);faces.hidden=true;return}
+ const W=fmt(p.w)+'″',H=fmt(p.h)+'″',Z=fmt(p.d)+'″';
+ faces.hidden=false;
+ faces.textContent=`${p.n}\nসামনে ও পিছনে: ${W} × ${H}\nবাম ও ডান পাশ: ${Z} × ${H}\nউপর ও নিচ: ${W} × ${Z}`;
+ const sx=cam.position.x<p.x?-1:1,sz=cam.position.z<p.z?-1:1,up=cam.position.y>p.y+p.h/2;
+ const x=p.x+sx*p.w/2,z=p.z+sz*p.d/2,y=up?p.y+p.h:p.y,far=up?p.y:p.y+p.h;
+ const edges=[[[p.x-p.w/2,far,z],[p.x+p.w/2,far,z],'চওড়া '+W],[[p.x-sx*p.w/2,p.y,z],[p.x-sx*p.w/2,p.y+p.h,z],'উঁচু '+H],[[x,y,p.z-p.d/2],[x,y,p.z+p.d/2],'গভীর '+Z]];
+ cam.updateMatrixWorld();
+ const cw=stage.clientWidth,ch=stage.clientHeight;
+ const to=a=>{const v=new THREE.Vector3(...a).project(cam);return[(v.x+1)/2*cw,(1-v.y)/2*ch,v.z]};
+ edges.forEach(([a,b,text],i)=>{
+  const m=to(a.map((n,k)=>(n+b[k])/2)),t=tags[i];
+  t.hidden=m[2]>1;t.textContent=text;
+  t.style.left=Math.max(40,Math.min(cw-40,m[0]))+'px';t.style.top=Math.max(12,Math.min(ch-12,m[1]))+'px';
+ });
+}
+function build(){
+ if(!renderer)return;
+ group.children.slice().forEach(m=>{group.remove(m);m.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})});
+ const woods=[0xc08a52,0xb57d47,0xc99660];
+ D.parts.forEach((p,i)=>{
+  let g;
+  if(p.round){
+   const ax=p.w===p.d?'y':p.h===p.d?'x':p.w===p.h?'z':p.w>p.h&&p.w>p.d?'x':p.d>p.h?'z':'y';
+   g=new THREE.CylinderGeometry(.5,.5,1,28);
+   if(ax==='x')g.rotateZ(Math.PI/2);if(ax==='z')g.rotateX(Math.PI/2);
+   g.scale(p.w,p.h,p.d);
+  }else g=new THREE.BoxGeometry(p.w,p.h,p.d);
+  const on=pinning?false:measuring?p===ma:i===sel&&!hideSel,two=measuring&&p===mb;
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:on?new THREE.Color(css('--sel')):two?0x2f80ed:woods[i%3]}));
+  m.position.set(p.x,p.y+p.h/2,p.z);m.userData.i=i;
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,20),new THREE.LineBasicMaterial({color:0x4a2f18})));
+  group.add(m);
+ });
+ if(line){scene.remove(line);line.geometry.dispose();line.material.dispose();line=null}
+ if(measuring&&inParts(ma)&&inParts(mb)){const r=gap(ma,mb);if(r.short){line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...r.a),new THREE.Vector3(...r.b)]),new THREE.LineBasicMaterial({color:0x2f80ed,depthTest:false}));line.renderOrder=9;scene.add(line)}}
+ if(pinning&&pinD===D&&pins.length===2){line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pins.map(a=>new THREE.Vector3(...a))),new THREE.LineBasicMaterial({color:0x2f80ed,depthTest:false}));line.renderOrder=9;scene.add(line)}
+ if(grid){scene.remove(grid);grid.geometry.dispose()}
+ const c=new THREE.Color(css('--grid'));grid=new THREE.GridHelper(960,80,c,c);grid.position.y=-.05;scene.add(grid);
+ draw();
+}
+function bounds(){
+ const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];
+ D.parts.forEach(p=>[[p.x-p.w/2,p.x+p.w/2],[p.y,p.y+p.h],[p.z-p.d/2,p.z+p.d/2]].forEach(([l,h],k)=>{a[k]=Math.min(a[k],l);b[k]=Math.max(b[k],h)}));
+ return D.parts.length?{a,b}:{a:[0,0,0],b:[0,0,0]};
+}
+function fit(){
+ if(!renderer)return;
+ const {a,b}=bounds();view.t.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);
+ const rad=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/2||20;
+ view.r=rad/Math.sin(cam.fov*Math.PI/360)/Math.min(1,cam.aspect)*1.05;draw();
+}
+function resize(){
+ if(!renderer)return;
+ const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();draw();
+}
+if(renderer){
+ const c=renderer.domElement,pts=new Map();let moved=0,multi=false;
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(!pts.size){moved=0;multi=false}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size>1)multi=true};
+ c.onpointermove=e=>{
+  const o=pts.get(e.pointerId);if(!o)return;
+  const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);
+  const other=[...pts].find(([k])=>k!==e.pointerId);
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(other){
+   const q=other[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(e.clientX-q[0],e.clientY-q[1]);
+   if(d1>0)view.r=Math.min(1500,Math.max(10,view.r*d0/d1));
+   const k=view.r*.0004;cam.updateMatrix();
+   view.t.addScaledVector(new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),-dx*k);
+   view.t.addScaledVector(new THREE.Vector3().setFromMatrixColumn(cam.matrix,1),dy*k);
+  }else{view.th-=dx*.01;view.ph=Math.min(3,Math.max(.05,view.ph-dy*.01))}
+  draw();
+ };
+ c.onpointercancel=e=>pts.delete(e.pointerId);
+ c.onpointerup=e=>{
+  pts.delete(e.pointerId);
+  if(multi||moved>8)return;
+  const r=c.getBoundingClientRect(),ray=new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
+  const hit=ray.intersectObjects(group.children,false)[0];
+  if(pinning){addPin(e.clientX-r.left,e.clientY-r.top,hit,ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3()));build();return}
+  if(hit){pick(hit.object.userData.i);hideSel=false;adding=false;tab='edit';msg=''}else if(!measuring)hideSel=true;
+  build();panel();
+ };
+ new ResizeObserver(resize).observe(stage);
+}
+$('#views').onclick=e=>{
+ const v=e.target.dataset.v;if(!v)return;
+ [view.th,view.ph]={'3d':[.7,1.15],front:[0,Math.PI/2],side:[Math.PI/2,Math.PI/2],top:[0,.001]}[v];fit();
+};
+
+$('#ruler').onclick=()=>{
+ measuring=!measuring;pinning=false;$('#pin').setAttribute('aria-pressed',false);ma=measuring&&!hideSel?D.parts[sel]||null:null;mb=null;
+ $('#ruler').setAttribute('aria-pressed',measuring);build();
+};
+
+$('#pin').onclick=()=>{
+ pinning=!pinning;pins=[];measuring=false;ma=mb=null;
+ $('#pin').setAttribute('aria-pressed',pinning);$('#ruler').setAttribute('aria-pressed',false);build();
+};
+
+/* state */
+const snap=()=>JSON.stringify(D);
+function change(fn){hist.push(snap());if(hist.length>40)hist.shift();fn();msg='';armed='';refresh()}
+function refresh(){
+ sel=Math.max(0,Math.min(sel,D.parts.length-1));
+ ls.set(DRAFT,D);$('#undo').disabled=!hist.length;
+ const {a,b}=bounds();
+ $('#size').textContent=`পুরো মাপ: চওড়া ${fmt(b[0]-a[0])}″ × উঁচু ${fmt(b[1]-a[1])}″ × গভীর ${fmt(b[2]-a[2])}″`;
+ build();panel();
+}
+const fmt=n=>String(Math.round(n*100)/100);
+const cft=p=>p.w*p.h*p.d/1728;
+
+/* panels */
+const btn=(t,fn,cls='')=>el('button',{type:'button',textContent:t,onclick:fn,className:cls});
+function confirmBtn(key,label,fn){return btn(armed===key?'নিশ্চিত? আবার চাপুন':label,()=>{if(armed===key){armed='';fn()}else{armed=key;panel()}})}
+function stepper(label,key,min){
+ const p=D.parts[sel];
+ const set=v=>{if(!isFinite(v))return panel();change(()=>p[key]=Math.max(min,Math.min(600,Math.round(v*100)/100)))};
+ const i=el('input',{type:'number',inputMode:'decimal',step:'any',value:fmt(p[key]),id:'f-'+key,onchange:()=>set(parseFloat(i.value))});
+ i.setAttribute('aria-label',label);
+ return el('div',{className:'step'},el('span',{textContent:label}),btn('−',()=>set(p[key]-step)),i,btn('+',()=>set(p[key]+step)));
+}
+function panel(){
+ const B=$('#body'),top=B.scrollTop,cx=B.querySelector('.chips')?.scrollLeft||0;B.textContent='';
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+ if(msg)B.append(el('p',{id:'msg',textContent:msg}));
+ if(tab==='edit'&&adding){
+  B.append(el('div',{className:'row'},el('strong',{className:'grow',textContent:'কোন টুকরো যোগ করবেন?'}),btn('বন্ধ',()=>{adding=false;panel()})));
+  Object.entries(LIB).forEach(([cat,list])=>{
+   const g=el('div',{className:'lib'});
+   list.forEach(it=>g.append(el('button',{type:'button',onclick:()=>addPart(it)},el('span',{textContent:it[0]}),el('small',{textContent:(it[4]?'গোল · ':'')+it.slice(1,4).join('×')+'″'}))));
+   B.append(el('h2',{textContent:cat}),g);
+  });
+  return;
+ }
+ if(tab==='edit'){
+  const chips=el('div',{className:'chips'},btn('+ নতুন টুকরো',()=>{adding=true;msg='';B.scrollTop=0;panel();B.scrollTop=0},'main'));
+  D.parts.forEach((p,i)=>{const b=btn(p.n,()=>{pick(i);hideSel=false;armed='';build();panel()});b.setAttribute('aria-pressed',i===sel);chips.append(b)});
+  B.append(chips);chips.scrollLeft=cx;
+  const p=D.parts[sel];
+  if(!p){B.append(el('p',{textContent:'কোনো টুকরো নেই। "নতুন টুকরো" চাপুন।'}));return}
+  const nm=el('input',{value:p.n,className:'grow',id:'f-name',onchange:()=>change(()=>p.n=nm.value.trim()||p.n)});
+  nm.setAttribute('aria-label','টুকরোর নাম');
+  const sp=el('select',{onchange:()=>{step=+sp.value}});
+  [.25,.5,1,3,6].forEach(v=>sp.append(el('option',{value:v,textContent:`ধাপ ${v}″`,selected:v===step})));
+  B.append(el('div',{className:'row'},nm,sp),
+   el('h2',{textContent:'মাপ (ইঞ্চি)'}),stepper('চওড়া','w',.25),stepper('উঁচু / পুরু','h',.25),stepper('গভীর','d',.25),
+   el('h2',{textContent:'অবস্থান (ইঞ্চি)'}),stepper('ডানে-বামে','x',-600),stepper('মেঝে থেকে','y',0),stepper('সামনে-পিছনে','z',-600),
+   el('div',{className:'row'},
+    btn('কপি',()=>change(()=>{D.parts.push({...p,n:p.n+' কপি',x:p.x+p.w+1});sel=D.parts.length-1})),
+    btn('ঘোরান ↻',()=>change(()=>{[p.w,p.d]=[p.d,p.w]})),
+    btn('খাড়া/শোয়া',()=>change(()=>{[p.w,p.h]=[p.h,p.w]})),
+    confirmBtn('del','মুছুন',()=>change(()=>D.parts.splice(sel,1)))));
+ }else if(tab==='cut'){
+  const groups=new Map();
+  D.parts.forEach(p=>{const s=[p.w,p.h,p.d].sort((a,b)=>b-a),k=(p.round?'গোল · ':'')+s.map(fmt).join('″ × ')+'″';const g=groups.get(k)||{n:[],c:0,v:0};g.n.push(p.n);g.c++;g.v+=cft(p);groups.set(k,g)});
+  const tb=el('table',{},el('tr',{},el('th',{textContent:'লম্বা × চওড়া × পুরু'}),el('th',{textContent:'সংখ্যা'}),el('th',{textContent:'সেফটি'})));
+  groups.forEach((g,k)=>tb.append(el('tr',{},el('td',{},el('div',{textContent:k}),el('div',{className:'note',textContent:g.n.join(', ')})),el('td',{textContent:g.c}),el('td',{textContent:g.v.toFixed(3)}))));
+  const net=D.parts.reduce((s,p)=>s+cft(p),0),total=net*(1+D.waste/100);
+  const num=(label,key)=>{const i=el('input',{type:'number',inputMode:'decimal',min:0,id:'f-'+key,value:D[key]||'',placeholder:'0',className:'grow',onchange:()=>change(()=>D[key]=Math.max(0,parseFloat(i.value)||0))});return el('label',{className:'row'},el('span',{textContent:label}),i)};
+  B.append(tb,el('h2',{textContent:'খরচ'}),num('অপচয় %','waste'),num('প্রতি সেফটি কাঠের দাম ৳','rate'),
+   el('p',{textContent:`নিট কাঠ ${net.toFixed(2)} সেফটি, অপচয়সহ ${total.toFixed(2)} সেফটি`}),
+   el('p',{},el('strong',{textContent:D.rate?`কাঠের আনুমানিক দাম ৳${Math.round(total*D.rate).toLocaleString('bn-BD')}`:'দাম জানতে প্রতি সেফটির দর লিখুন।'})),
+   el('p',{className:'note',textContent:'প্লাইবোর্ড সাধারণত বর্গফুটে বিক্রি হয়, তাই পাতলা পিছনের পাতের হিসাব আলাদা করে ধরুন। মজুরি ও হার্ডওয়্যার এতে নেই।'}));
+ }else{
+  const nm=el('input',{value:D.name,className:'grow',id:'f-design',onchange:()=>change(()=>D.name=nm.value.trim()||D.name)});
+  nm.setAttribute('aria-label','ডিজাইনের নাম');
+  B.append(el('h2',{textContent:'এই ডিজাইনের নাম'}),el('div',{className:'row'},nm),el('h2',{textContent:'নতুন ডিজাইন শুরু করুন'}));
+  const r=el('div',{className:'row'});
+  Object.keys(T).forEach(k=>r.append(confirmBtn('t'+k,k,()=>{change(()=>{D={id:newId(),name:'আমার '+k,parts:T[k](),rate:D.rate,waste:D.waste};sel=0});fit()})));
+  B.append(r,el('p',{className:'note',textContent:'নতুন শুরু করার আগে বর্তমান ডিজাইন রাখতে "সেভ" চাপুন।'}),el('h2',{textContent:'সেভ করা ডিজাইন'}));
+  if(!saved.length)B.append(el('p',{className:'note',textContent:'এখনো কিছু সেভ করা হয়নি।'}));
+  saved.forEach(s=>B.append(el('div',{className:'row'},el('span',{className:'grow',textContent:s.name}),
+   btn('খুলুন',()=>{change(()=>{D=JSON.parse(JSON.stringify(s));sel=0});fit()}),
+   confirmBtn('x'+s.id,'মুছুন',()=>remove(s.id)))));
+  const pickFile=el('input',{type:'file',accept:'.json,application/json',hidden:true,id:'restore',onchange:()=>{if(pickFile.files[0])restore(pickFile.files[0])}});
+  B.append(el('h2',{textContent:'স্থায়ীভাবে রাখুন'}),el('div',{className:'row'},btn('⬇ ব্যাকআপ ফাইল রাখুন',backup,'main'),btn('⬆ ফাইল থেকে আনুন',()=>pickFile.click()),pickFile),
+   el('p',{className:'note',textContent:'ব্যাকআপ ফাইলটি Google Drive-এ তুলে রাখুন। তাহলে ফোন হারালে বা ডেটা মুছলেও ডিজাইন ফিরিয়ে আনা যাবে।'}));
+  const all=confirmBtn('wipeall','সব প্রজেক্ট মুছুন',()=>wipe(true)),one=confirmBtn('wipeone','এই প্রজেক্ট মুছুন',()=>wipe(false));
+  all.classList.add('danger');one.classList.add('danger');
+  B.append(el('h2',{textContent:'মুছে ফেলুন'}),el('div',{className:'row'},one,all),el('p',{className:'note',textContent:'একবার মুছলে আর ফেরত আনা যাবে না।'}));
+ }
+ B.scrollTop=top;
+}
+
+/* saving */
+async function remove(id){
+ try{if(col)await col.doc(id).delete();saved=saved.filter(s=>s.id!==id);if(!col)ls.set(LOCAL,saved);msg='মোছা হয়েছে।'}
+ catch{msg='মোছা যায়নি। আবার চেষ্টা করুন।'}
+ panel();
+}
+async function wipe(all){
+ const ids=all?saved.map(s=>s.id):saved.filter(s=>s.id===D.id).map(s=>s.id);
+ try{
+  if(col)for(const id of ids)await col.doc(id).delete();
+  saved=saved.filter(s=>!ids.includes(s.id));
+  if(!col&&!ls.set(LOCAL,saved)&&ids.length)throw 0;
+  D={id:newId(),name:'নতুন ডিজাইন',parts:[],rate:D.rate,waste:D.waste};sel=0;hist=[];armed='';
+  refresh();fit();msg=all?'সব প্রজেক্ট মোছা হয়েছে।':'প্রজেক্টটি মোছা হয়েছে।';
+ }catch{msg='সব মোছা যায়নি। আবার চেষ্টা করুন।'}
+ panel();
+}
+// ব্যাকআপ ফাইল: ফোনের ব্রাউজারের বাইরে থাকে
+function backup(){
+ const list=[JSON.parse(snap()),...saved.filter(s=>s.id!==D.id)].filter(s=>s.parts.length);
+ if(!list.length){msg='রাখার মতো কোনো ডিজাইন নেই।';return panel()}
+ const url=URL.createObjectURL(new Blob([JSON.stringify({app:'kath',designs:list})],{type:'application/json'}));
+ const d=new Date(),two=n=>String(n).padStart(2,'0');
+ const name=`kath-backup-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.json`;
+ const a=el('a',{href:url,download:name});document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),10000);
+ msg=`${list.length}টি ডিজাইন "${name}" ফাইলে রাখা হচ্ছে। ডাউনলোড ফোল্ডার দেখুন।`;panel();
+}
+const valid=s=>s&&typeof s.id==='string'&&/^[\w-]+$/.test(s.id)&&typeof s.name==='string'&&Array.isArray(s.parts)&&s.parts.every(p=>p&&typeof p.n==='string'&&['w','h','d','x','y','z'].every(k=>Number.isFinite(p[k])));
+async function restore(file){
+ try{
+  const list=JSON.parse(await file.text()).designs.filter(valid).map(s=>({...s,rate:+s.rate||0,waste:+s.waste||0}));
+  if(!list.length)throw 0;
+  // একই ডিজাইন আগে থেকে থাকলে সেটি মুছবে না, আলাদা কপি হবে
+  const add=list.filter(s=>!saved.some(o=>JSON.stringify(o)===JSON.stringify(s))).map((s,i)=>saved.some(o=>o.id===s.id)?{...s,id:newId()+i,name:s.name+' (ব্যাকআপ)'}:s);
+  if(col)for(const s of add)await col.doc(s.id).set(s);
+  const next=[...add,...saved.filter(o=>!add.some(s=>s.id===o.id))];
+  if(!col&&!ls.set(LOCAL,next))throw 0;
+  saved=next;msg=`${add.length}টি ডিজাইন ফিরিয়ে আনা হয়েছে।`;
+ }catch{msg='ফাইলটি পড়া বা সেভ করা যায়নি। সঠিক ব্যাকআপ ফাইল বেছে নিন।'}
+ panel();$('#body').scrollTop=0;
+}
+$('#save').onclick=async()=>{
+ const b=$('#save'),copy=JSON.parse(snap());b.disabled=true;
+ try{
+  if(col)await col.doc(copy.id).set(copy);
+  saved=[copy,...saved.filter(s=>s.id!==copy.id)];
+  if(!col&&!ls.set(LOCAL,saved))throw 0;
+  msg=col?`"${copy.name}" সেভ হয়েছে।`:`"${copy.name}" শুধু এই ফোনের ব্রাউজারে সেভ হয়েছে।`;
+ }catch{msg='সেভ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'}
+ b.disabled=false;panel();
+};
+$('#clear').onclick=()=>{if(!D.parts.length)return;change(()=>{D.parts=[];adding=false;tab='edit'});msg='পুরো ডিজাইন মোছা হয়েছে। ভুল হলে "↶ ফেরত" চাপুন।';panel()};
+$('#undo').onclick=()=>{if(!hist.length)return;D=JSON.parse(hist.pop());msg='';refresh()};
+document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;adding=false;msg='';armed='';$('#body').scrollTop=0;panel()}};
+refresh();resize();fit();
+new MutationObserver(build).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',build);
+
+(async()=>{
+ try{
+  const db=await window.claude?.use('db'),user=await window.claude?.use('user');
+  const id=db&&user&&await user.id();if(!id)return;
+  const c=db.collection('data/users/'+id);
+  col=c;
+  c.onSnapshot(q=>{saved=q.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).sort((a,b)=>a.name.localeCompare(b.name));if(tab==='files'&&!document.activeElement.matches('input'))panel()},()=>{msg='সেভ করা ডিজাইন আনা যায়নি।';panel()});
+ }catch{}
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+</script>
+</body></html>
